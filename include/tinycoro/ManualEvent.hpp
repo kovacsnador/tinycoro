@@ -37,7 +37,7 @@ namespace tinycoro {
 
             void Set() noexcept
             {
-                auto oldValue = _state.exchange(this, std::memory_order_relaxed);
+                auto oldValue = _state.exchange(this, std::memory_order_acq_rel);
                 if (oldValue != this && oldValue)
                 {
                     // handle awaiters
@@ -46,7 +46,7 @@ namespace tinycoro {
                 }
             }
 
-            [[nodiscard]] bool IsSet() const noexcept { return _state.load(std::memory_order_relaxed) == this; }
+            [[nodiscard]] bool IsSet() const noexcept { return _state.load(std::memory_order_acquire) == this; }
 
             bool Reset() noexcept
             {
@@ -61,11 +61,11 @@ namespace tinycoro {
         private:
             [[nodiscard]] bool Add(awaiter_type* awaiter)
             {
-                auto oldValue = _state.load(std::memory_order::relaxed);
+                auto oldValue = _state.load(std::memory_order::acquire);
                 if (oldValue != this)
                 {
                     awaiter->next = static_cast<awaiter_type*>(oldValue);
-                    while (_state.compare_exchange_strong(oldValue, awaiter, std::memory_order_relaxed, std::memory_order_relaxed) == false)
+                    while (_state.compare_exchange_strong(oldValue, awaiter, std::memory_order_release, std::memory_order_acquire) == false)
                     {
                         if (oldValue == this)
                         {
@@ -97,11 +97,11 @@ namespace tinycoro {
                 {
                     std::scoped_lock lock{_mtx};
 
-                    auto expected = _state.load(std::memory_order_relaxed);
+                    auto expected = _state.load(std::memory_order_acquire);
 
                     while (isAwaiter(expected, this))
                     {
-                        if (_state.compare_exchange_strong(expected, nullptr, std::memory_order_release, std::memory_order_relaxed))
+                        if (_state.compare_exchange_strong(expected, nullptr, std::memory_order_acq_rel, std::memory_order_acquire))
                         {
                             // we have the awaiter list
                             // get the top element

@@ -38,12 +38,12 @@ namespace tinycoro {
             bool Ready() noexcept
             {
                 void* expected = nullptr;
-                return _state.compare_exchange_strong(expected, this, std::memory_order_release, std::memory_order_relaxed);
+                return _state.compare_exchange_strong(expected, this, std::memory_order_acquire, std::memory_order_relaxed);
             }
 
             void Release() noexcept
             {
-                void* expected = _state.load(std::memory_order_relaxed);
+                void* expected = _state.load(std::memory_order_acquire);
 
                 for (;;)
                 {
@@ -62,7 +62,7 @@ namespace tinycoro {
                         wanted       = oldHead->next ? static_cast<void*>(oldHead->next) : static_cast<void*>(this);
                     }
 
-                    if (_state.compare_exchange_strong(expected, wanted, std::memory_order_release, std::memory_order_relaxed))
+                    if (_state.compare_exchange_strong(expected, wanted, std::memory_order_acq_rel, std::memory_order_acquire))
                     {
                         if (expected != this)
                         {
@@ -80,7 +80,7 @@ namespace tinycoro {
             auto TryAcquire(awaitable_type* awaiter) noexcept
             {
                 //void* expected = nullptr;
-                auto expected = _state.load(std::memory_order_relaxed);
+                auto expected = _state.load(std::memory_order_acquire);
 
                 for (;;)
                 {
@@ -105,7 +105,7 @@ namespace tinycoro {
                         awaiter->next = static_cast<awaitable_type*>(expected);
                     }
 
-                    if (_state.compare_exchange_strong(expected, wanted, std::memory_order_release, std::memory_order_relaxed))
+                    if (_state.compare_exchange_strong(expected, wanted, std::memory_order_acq_rel, std::memory_order_acquire))
                     {
                         // success operation.
                         // we can exit from the loop.
