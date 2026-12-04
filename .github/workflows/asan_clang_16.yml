@@ -16,7 +16,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
     - uses: actions/checkout@v4
@@ -25,13 +25,13 @@ jobs:
 
     - name: Install dependencies
       run: |
-        sudo apt update
-        sudo apt install -y clang-16 lld cmake python3 python3-pip
+        sudo apt-get update
+        sudo apt-get install -y clang-16 lld cmake python3 python3-pip
         sudo ln -sf /usr/bin/python3 /usr/bin/python
 
     - name: Verify installations
       run: |
-        clang --version
+        clang-16 --version
         python --version
 
     - name: Configure project with Clang and ASAN
