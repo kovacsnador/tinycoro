@@ -42,7 +42,7 @@ namespace tinycoro {
                 // to get the next element from it.
                 std::unique_lock lock{_mtx};
 
-                auto* expected = _state.load(std::memory_order_relaxed);
+                auto* expected = _state.load(std::memory_order_acquire);
                 void* desired  = nullptr;
 
                 for (;;)
@@ -73,7 +73,7 @@ namespace tinycoro {
                         desired = static_cast<awaiter_type*>(expected)->next;
                     }
 
-                    if (_state.compare_exchange_strong(expected, desired, std::memory_order_release, std::memory_order_relaxed))
+                    if (_state.compare_exchange_strong(expected, desired, std::memory_order_acq_rel, std::memory_order_acquire))
                     {
                         // unlock is here necessary,
                         // because after calling notify,
@@ -113,12 +113,12 @@ namespace tinycoro {
                 // try to reset the event, if succeeds that means
                 // we can take the event.
                 void* expected = this;
-                return _state.compare_exchange_strong(expected, nullptr, std::memory_order_release, std::memory_order_relaxed);
+                return _state.compare_exchange_strong(expected, nullptr, std::memory_order_acq_rel, std::memory_order_relaxed);
             }
 
             bool Add(awaiter_type* awaiter)
             {
-                auto* expected = _state.load(std::memory_order_relaxed);
+                auto* expected = _state.load(std::memory_order_acquire);
                 void* desired  = nullptr;
 
                 for (;;)
@@ -141,7 +141,7 @@ namespace tinycoro {
                         awaiter->next = static_cast<awaiter_type*>(expected);
                     }
 
-                    if (_state.compare_exchange_strong(expected, desired, std::memory_order_release, std::memory_order_relaxed))
+                    if (_state.compare_exchange_strong(expected, desired, std::memory_order_acq_rel, std::memory_order_acquire))
                     {
                         // success operation
                         break;
@@ -171,11 +171,11 @@ namespace tinycoro {
                 {
                     std::scoped_lock lock{_mtx};
 
-                    auto expected = _state.load(std::memory_order_relaxed);
+                    auto expected = _state.load(std::memory_order_acquire);
 
                     while (isAwaiter(expected, this))
                     {
-                        if (_state.compare_exchange_strong(expected, nullptr, std::memory_order_release, std::memory_order_relaxed))
+                        if (_state.compare_exchange_strong(expected, nullptr, std::memory_order_acq_rel, std::memory_order_acquire))
                         {
                             // we got exclusive access to
                             // the awaiter list
