@@ -313,11 +313,11 @@ TEST_P(LatchTest, LatchTest_cancel_multi)
     std::atomic<size_t> taskCount;
 
     auto task1 = [&]() -> tinycoro::TaskNIC<size_t, LatchTest::Allocator> {
-        co_await tinycoro::Cancellable(latch.Wait());
+        co_await tinycoro::Cancellable{latch.Wait()};
         co_return ++taskCount;
     };
     auto task2 = [&]() -> tinycoro::TaskNIC<size_t, LatchTest::Allocator> {
-        co_await tinycoro::Cancellable(latch.ArriveAndWait());
+        co_await tinycoro::Cancellable{latch.ArriveAndWait()};
         co_return ++taskCount;
     };
 
@@ -338,7 +338,7 @@ TEST_P(LatchTest, LatchTest_cancel_multi)
 
     auto results = tinycoro::AnyOf(scheduler, std::move(tasks));
 
-    auto finished = std::ranges::count_if(results | std::views::drop(1), [](const auto& it) { return it.has_value(); });
+    auto finished = std::ranges::count_if(std::views::drop(results, 1), [](const auto& it) { return it.has_value(); });
     EXPECT_EQ(finished, taskCount);
 }
 

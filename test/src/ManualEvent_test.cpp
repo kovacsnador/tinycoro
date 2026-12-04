@@ -282,7 +282,7 @@ TEST_P(ManualEventTest, ManualEventTest_set_reset_cancel_custom_cache_size)
     EXPECT_EQ(results.size(), count + 1);
     EXPECT_EQ(results[0].value(), 44);
 
-    auto finished = std::ranges::count_if(results | std::views::drop(1), [](const auto& it) { return it.has_value(); });
+    auto finished = std::ranges::count_if(std::views::drop(results, 1), [](const auto& it) { return it.has_value(); });
 
     EXPECT_EQ(finished, taskCount);
 }
@@ -327,7 +327,7 @@ TEST_P(ManualEventTest, ManualEventTest_set_reset_cancel_inline)
     EXPECT_EQ(results.size(), count + 1);
     EXPECT_EQ(results[0].value(), 44);
 
-    auto finished = std::ranges::count_if(results | std::views::drop(1), [](const auto& it) { return it.has_value(); });
+    auto finished = std::ranges::count_if(std::views::drop(results, 1), [](const auto& it) { return it.has_value(); });
 
     EXPECT_EQ(finished, taskCount);
 }
